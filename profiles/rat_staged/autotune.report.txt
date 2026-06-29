@@ -1,0 +1,43 @@
+AutoTune Report
+
+Top APIs
+- ntqueryinformationprocess: 13
+- getprocaddress: 11
+- parser_gate: 11
+- loadlibraryexw: 9
+- recv: 8
+- branch_symbolic: 6
+- select: 5
+- getlasterror: 4
+- connect: 4
+- send_mem: 4
+- setlasterror: 3
+- closehandle: 3
+- ctx_force: 3
+- parser_gate_def: 2
+- ntmapviewofsection: 2
+- deep_enter: 2
+- getfileattributesw: 2
+- target_entry: 1
+- wsastartup: 1
+- createmutexa: 1
+
+Forced APIs
+- select: 5
+- recv: 4
+- connect: 2
+- gethostbyname: 1
+
+Compare Caller Candidates
+- none found
+
+Compare Retaddr Candidates
+- none found
+
+DNS Hosts
+- 94.156.35.40: 1
+
+Next
+- If compare candidates are empty, this run did not expose compare hooks.
+- Add sample-specific probes via S2E_C2_EXTRA_HOOKS and rerun.
+- Merge confirmed whitelist entries into profiles/<sample>/profile.env.

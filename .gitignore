@@ -1,0 +1,67 @@
+# OS/editor noise
+.DS_Store
+.idea/
+.vscode/
+*~
+*.bak
+*.orig
+*.tmp
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# S2E/QEMU runtime outputs
+s2e-last
+s2e-out-*/
+serial.txt
+debug.txt
+warnings.txt
+stats.csv
+ExecutionTracer.dat
+assembly.ll
+module.bc
+tbcoverage-*.json
+
+# Collected logs and derived artifacts
+logs/
+normalized/
+extracted/
+run_try_*.log
+run_live.log
+*.log
+latest.log
+
+# Local sample binaries and environment-specific symlinks
+target.exe
+target.dll
+test.exe
+sid1_h294_2110453.dll
+guest-tools32
+guest-tools64
+guestfs
+
+# Binary samples and analysis dumps
+*.exe
+*.dll
+*.sys
+*.bin
+*.raw
+*.pcap
+*.dmp
+*.trace
+*.dat
+
+# Local profile overrides may contain machine paths, C2 endpoints, or sample-specific knobs.
+profiles/*/profile.local.env
+
+# Generated profile outputs. Keep the runtime override that currently defines behavior.
+profiles/*/generated/*
+!profiles/*/generated/
+!profiles/*/generated/.keep
+!profiles/*/generated/runtime_overrides.env
+
+# One-off local scratch files
+0
+input-mode.txt
+test_lua_escape.lua

@@ -1,0 +1,43 @@
+AutoTune Report
+
+Top APIs
+- recv: 42842
+- select: 34856
+- net_loop: 17519
+- closesocket: 17487
+- send: 40
+- connect: 24
+- getprocaddress: 10
+- gethostbyname: 9
+- htons: 8
+- socket: 8
+- ioctlsocket: 8
+- wsaioctl: 8
+- loadlibraryexw: 7
+- getlasterror: 4
+- closehandle: 3
+- ntqueryinformationprocess: 2
+- target_entry: 1
+- wsastartup: 1
+- createmutexa: 1
+- ntmapviewofsection: 1
+
+Forced APIs
+- recv: 42842
+- select: 34856
+- gethostbyname: 9
+- connect: 8
+
+Compare Caller Candidates
+- none found
+
+Compare Retaddr Candidates
+- none found
+
+DNS Hosts
+- ponchikvps.ddns.net: 9
+
+Next
+- If compare candidates are empty, this run did not expose compare hooks.
+- Add sample-specific probes via S2E_C2_EXTRA_HOOKS and rerun.
+- Merge confirmed whitelist entries into profiles/<sample>/profile.env.
