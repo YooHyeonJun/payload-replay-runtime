@@ -25,6 +25,7 @@ tbcoverage-*.json
 
 # Collected logs and derived artifacts
 logs/
+llm_outputs/
 normalized/
 extracted/
 run_try_*.log

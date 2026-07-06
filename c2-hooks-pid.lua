@@ -234,7 +234,7 @@ local function register_instruction_probes()
     local spec_file = os.getenv("S2E_C2_INST_PROBES_FILE") or ""
     local range_file = os.getenv("S2E_C2_INST_PROBE_RANGES_FILE") or ""
     local max_hooks = parse_u64(os.getenv("S2E_C2_INST_PROBE_MAX")) or 20000
-    local selftest_spec = os.getenv("S2E_C2_INST_SELFTEST") or "target.exe!0x405ea6,target.exe!0x405ee0,target.exe!0x4470cb"
+    local selftest_spec = os.getenv("S2E_C2_INST_SELFTEST") or ""
     local count = 0
     local idx = 0
     local parsed = {}

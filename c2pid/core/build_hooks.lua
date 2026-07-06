@@ -199,28 +199,27 @@ function M.build(common, pid_filter, responses)
         return set
     end
 
-    local GATE_OFF_497D = parse_u64(os.getenv("S2E_C2_GATE_OFF_497D")) or 0x497d
-    local GATE_OFF_4989 = parse_u64(os.getenv("S2E_C2_GATE_OFF_4989")) or 0x4989
-    local GATE_OFF_4995 = parse_u64(os.getenv("S2E_C2_GATE_OFF_4995")) or 0x4995
-    local GATE_OFF_49A4 = parse_u64(os.getenv("S2E_C2_GATE_OFF_49A4")) or 0x49a4
-    local PARSER_CTX_RVA = parse_u64(os.getenv("S2E_C2_PARSER_CTX_RVA")) or 0x23404
+    local GATE_OFF_497D = parse_u64(os.getenv("S2E_C2_GATE_OFF_497D"))
+    local GATE_OFF_4989 = parse_u64(os.getenv("S2E_C2_GATE_OFF_4989"))
+    local GATE_OFF_4995 = parse_u64(os.getenv("S2E_C2_GATE_OFF_4995"))
+    local GATE_OFF_49A4 = parse_u64(os.getenv("S2E_C2_GATE_OFF_49A4"))
+    local GATE_WINDOW_END = parse_u64(os.getenv("S2E_C2_GATE_WINDOW_END"))
+    local GATE_EXPECT_ECX = parse_u64(os.getenv("S2E_C2_GATE_EXPECT_ECX"))
+    local PARSER_CTX_RVA = parse_u64(os.getenv("S2E_C2_PARSER_CTX_RVA"))
     local FORCE_GATE_ECX_OFFSETS = parse_offset_set(
-        os.getenv("S2E_C2_FORCE_GATE_ECX_OFFSETS"),
-        { "0x4989", "0x49a4" })
+        os.getenv("S2E_C2_FORCE_GATE_ECX_OFFSETS"))
     local FORCE_CTX_GATE_OFFSETS = parse_offset_set(
-        os.getenv("S2E_C2_FORCE_CTX_GATE_OFFSETS"),
-        { "0x4995" })
+        os.getenv("S2E_C2_FORCE_CTX_GATE_OFFSETS"))
     local ECX_WATCH_OFFSETS = parse_offset_set(
-        os.getenv("S2E_C2_ECX_WATCH_OFFSETS"),
-        { "0x3423", "0x347b", "0x348a", "0x34a6", "0x34aa", "0x34f8", "0x497d", "0x4989", "0x4995", "0x49a4", "0x784a", "0x7a53" })
+        os.getenv("S2E_C2_ECX_WATCH_OFFSETS"))
     local DISPATCHER_CMD = {
         symbolic = (os.getenv("S2E_C2_DISPATCHER_CMD_SYMBOLIC") == "1"),
-        offsets = parse_offset_set(os.getenv("S2E_C2_DISPATCHER_CMD_OFFSETS"), { "0x41a2" }),
-        stack_off = parse_u64(os.getenv("S2E_C2_DISPATCHER_CMD_STACK_OFF")) or 0x14bc,
+        offsets = parse_offset_set(os.getenv("S2E_C2_DISPATCHER_CMD_OFFSETS")),
+        stack_off = parse_u64(os.getenv("S2E_C2_DISPATCHER_CMD_STACK_OFF")),
         symbolic_bytes = parse_u64(os.getenv("S2E_C2_DISPATCHER_CMD_SYMBOLIC_BYTES")) or 1,
         max_hits = parse_u64(os.getenv("S2E_C2_DISPATCHER_CMD_MAX_HITS")) or 8,
-        skip_start = parse_u64(os.getenv("S2E_C2_DISPATCHER_CMD_SKIP_REG_OFF_START")) or 0x41a2,
-        skip_end = parse_u64(os.getenv("S2E_C2_DISPATCHER_CMD_SKIP_REG_OFF_END")) or 0x41c0,
+        skip_start = parse_u64(os.getenv("S2E_C2_DISPATCHER_CMD_SKIP_REG_OFF_START")),
+        skip_end = parse_u64(os.getenv("S2E_C2_DISPATCHER_CMD_SKIP_REG_OFF_END")),
     }
 
     local function parse_magic_patches(spec)
@@ -2089,7 +2088,9 @@ function M.build(common, pid_filter, responses)
         if mod_pc ~= nil and mod_pc.base ~= nil and pc ~= nil and pc >= mod_pc.base then
             pc_off = pc - mod_pc.base
             probe_site = string.format("%s+0x%x", mod_pc.name or "<unknown>", pc_off)
-            tracked_ctx_addr = mod_pc.base + PARSER_CTX_RVA
+            if PARSER_CTX_RVA ~= nil then
+                tracked_ctx_addr = mod_pc.base + PARSER_CTX_RVA
+            end
         else
             probe_site = string.format("0x%x", pc or 0)
         end
@@ -2112,9 +2113,11 @@ function M.build(common, pid_filter, responses)
             (probe_payload_entry.sym_region_size or 0) > 0
         local parser_symbolic_window =
             active_symbolic_payload and pc_off ~= nil and
-            pc_off >= GATE_OFF_497D and pc_off <= 0x49f0
+            GATE_OFF_497D ~= nil and GATE_WINDOW_END ~= nil and
+            pc_off >= GATE_OFF_497D and pc_off <= GATE_WINDOW_END
         local dispatcher_symbolic_window =
             DISPATCHER_CMD.symbolic and pc_off ~= nil and
+            DISPATCHER_CMD.skip_start ~= nil and DISPATCHER_CMD.skip_end ~= nil and
             pc_off >= DISPATCHER_CMD.skip_start and pc_off <= DISPATCHER_CMD.skip_end
         local regs_skipped_for_symbolic = parser_symbolic_window or dispatcher_symbolic_window
 
@@ -2141,7 +2144,8 @@ function M.build(common, pid_filter, responses)
             esp = state:regs():getSp() or 0
         end
 
-        if DISPATCHER_CMD.symbolic and pc_off ~= nil and DISPATCHER_CMD.offsets[pc_off] == true then
+        if DISPATCHER_CMD.symbolic and DISPATCHER_CMD.stack_off ~= nil and
+                pc_off ~= nil and DISPATCHER_CMD.offsets[pc_off] == true then
             ctx.dispatcher_cmd_hits = ctx.dispatcher_cmd_hits or {}
             local hit = (ctx.dispatcher_cmd_hits[pc_off] or 0) + 1
             ctx.dispatcher_cmd_hits[pc_off] = hit
@@ -2286,7 +2290,7 @@ function M.build(common, pid_filter, responses)
             end
             ctx.probe_hist = hist
         end
-        if mod_pc ~= nil and mod_pc.base ~= nil then
+        if mod_pc ~= nil and mod_pc.base ~= nil and PARSER_CTX_RVA ~= nil then
             local tracked_ctx_now = read_u32_ptr(state, mod_pc.base + PARSER_CTX_RVA)
             if tracked_ctx_now ~= nil then
                 local prev_ctx = ctx.parser_gate_ctx_last
@@ -2504,7 +2508,7 @@ function M.build(common, pid_filter, responses)
                     end
                     local tracked_ctx = nil
                     local tracked_ctx_addr = nil
-                    if mod_pc ~= nil and mod_pc.base ~= nil then
+                    if mod_pc ~= nil and mod_pc.base ~= nil and PARSER_CTX_RVA ~= nil then
                         tracked_ctx_addr = mod_pc.base + PARSER_CTX_RVA
                         tracked_ctx = read_u32_ptr(state, tracked_ctx_addr)
                     end
@@ -2645,12 +2649,13 @@ function M.build(common, pid_filter, responses)
                         taken = lhs == nil and -1 or ((tracked_ctx == nil or (eax or 0) ~= tracked_ctx) and 1 or 0)
                     elseif pc_off == GATE_OFF_49A4 then
                         gate_class = "input_gate"
-                        cond = "cmp ecx, 0x3f ; jne"
+                        cond = string.format("cmp ecx, %s ; jne",
+                            GATE_EXPECT_ECX and string.format("0x%x", GATE_EXPECT_ECX) or "expect")
                         lhs = regs_skipped_for_symbolic and nil or (ecx or 0)
-                        rhs = 0x3f
+                        rhs = GATE_EXPECT_ECX
                         lhs_name = "ecx"
-                        rhs_name = "0x3f"
-                        taken = lhs == nil and -1 or ((ecx or 0) ~= 0x3f and 1 or 0)
+                        rhs_name = GATE_EXPECT_ECX and string.format("0x%x", GATE_EXPECT_ECX) or "expect"
+                        taken = (lhs == nil or rhs == nil) and -1 or ((ecx or 0) ~= rhs and 1 or 0)
                     end
                     emit_trace("interesting_api", state, pc,
                         string.format("api=parser_gate phase=eval context=%s gate=%s gate_class=%s pc=0x%x off=0x%x hit=%d taken=%d cond=%s lhs_name=%s lhs=%s rhs_name=%s rhs=%s len=0x%x cmd=%s recv_u32=%s ctx=%s eax=0x%x ecx=0x%x ecx_prev=%s ecx_delta=%s ecx_def_guess=%s ecx_pre8=%s esp=0x%x stk_ret=%s stk_arg1=%s stk_arg2=%s stk_arg3=%s recv_dst=0x%x recv_ret=%d recv_kind=%s recv_seq=%d recv_sym_mask=%s recv_sym_mode=%s recv_sym_chunk_idx=%d recv_sym_chunk_size=%d payload_seq=%d payload_src=%s payload_pid_ok=%d payload_fd_ok=%d payload_age_ok=%d producer_tail=%s",
