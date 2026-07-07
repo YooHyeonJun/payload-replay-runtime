@@ -1,0 +1,7 @@
+# ASLR-safe branch symbolic targets (module RVA form)
+# Inside sub_404150 command dispatch (post-auth only).
+# These are reached only after ctx=0x280 is set by VerifyServerHandshakeResponse,
+# so forked states start with authenticated context and explore the command switch.
++0x41b9
++0x423a
++0x430b

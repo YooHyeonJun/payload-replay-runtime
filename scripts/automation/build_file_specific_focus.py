@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -23,7 +24,7 @@ def parse_args() -> argparse.Namespace:
         description="Build file-specific focus artifacts from network branch report + run log"
     )
     ap.add_argument("--project-root", default=".", help="project root")
-    ap.add_argument("--profile", default="rat_staged", help="profile name")
+    ap.add_argument("--profile", default=os.getenv("S2E_PROFILE", "default"), help="profile name")
     ap.add_argument("--report", default="", help="network branch report path override")
     ap.add_argument("--log", default="", help="run log path override")
     ap.add_argument("--focus-api", default="socket", help="focus API for miss-branch targeting")

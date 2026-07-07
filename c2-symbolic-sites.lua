@@ -1,13 +1,9 @@
+-- Project-level fallback symbolic input sites only.
+-- Put sample-specific symbolic receive/read sites in
+-- profiles/<profile>/c2-symbolic-sites.lua and point S2E_C2_SYMBOLIC_SITES_FILE
+-- at that file from the profile runtime.env.
+
 return {
-    -- Sample-specific symbolic input sites.
-    -- Keep lists empty to disable symbolic injection for that API.
-    --
-    -- Example:
-    -- recv = { 0x5421, 0x5abc }
-    -- wsarecv = { 0x401234 }
-    -- recvfrom = { 0x402345 }
-    -- internetreadfile = { 0x403456 }
-    -- winhttpreaddata = { 0x404567 }
     recv = {},
     wsarecv = {},
     recvfrom = {},

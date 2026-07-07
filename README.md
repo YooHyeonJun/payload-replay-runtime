@@ -65,15 +65,18 @@ $EDITOR profiles/my_sample/profile.env
 ./scripts/entrypoints/profilectl.sh tail my_sample
 ```
 
-RAT staged workflow:
+Staged profile workflow:
 
 ```bash
-./scripts/entrypoints/run_rat_staged.sh rat_staged
+./scripts/entrypoints/run_staged_profile.sh rat_staged
 # stage1 only (default, single run)
 
-./scripts/entrypoints/run_rat_staged.sh rat_staged --feedback
+./scripts/entrypoints/run_staged_profile.sh rat_staged --feedback
 # stage1 + stage2/3 feedback reruns
 ```
+
+`run_rat_staged.sh` is kept as a backward-compatible shortcut for the
+`rat_staged` profile.
 
 ## Feedback Loop (Baseline + Editable Strategies)
 
@@ -85,7 +88,8 @@ To separate a stable baseline from tunable parts, use the feedback controller:
 
 What it does:
 - loads fixed baseline env (`profiles/<name>/profile.env`)
-- optionally loads local overrides (`profiles/<name>/profile.local.env`)
+- optionally loads local-only overrides (`profiles/<name>/profile.local.env`)
+- loads reproducible runtime tuning (`profiles/<name>/runtime.env`, via `generated/runtime_overrides.env`)
 - applies one strategy file at a time from `profiles/<name>/feedback_strategies/*.env`
 - runs `c2pid/run_solver_loop.sh`
 - builds FSM from each iteration log and computes `S5_FORCED_IO / total_states`
@@ -98,7 +102,8 @@ Default strategy examples live in:
 
 RAT-oriented staged profile (baseline unchanged, tuning outside baseline):
 - `profiles/rat_staged/profile.env`: Stage 1 forced-concrete baseline
-- `profiles/rat_staged/profile.local.env`: sample-only overrides (target file, main recv RVA range)
+- `profiles/rat_staged/runtime.env`: reproducible sample runtime settings (scenario, parser gates, dispatcher offsets, profile hooks)
+- `profiles/rat_staged/profile.local.env`: local-only temporary overrides, not required for reproduction
 - `profiles/rat_staged/feedback_strategies/10_min_symbolic_ingress.env`: Stage 2 narrow ingress symbolic
 - `profiles/rat_staged/feedback_strategies/20_compare_driven_expand.env`: Stage 3 compare-driven expansion
 

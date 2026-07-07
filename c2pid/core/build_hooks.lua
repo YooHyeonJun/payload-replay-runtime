@@ -2371,13 +2371,13 @@ function M.build(common, pid_filter, responses)
         if pc_off ~= nil then
             local gate_tag = nil
             if pc_off == GATE_OFF_497D then
-                gate_tag = "0x40497d"
+                gate_tag = os.getenv("S2E_C2_GATE_TAG_497D") or string.format("off:0x%x", pc_off)
             elseif pc_off == GATE_OFF_4989 then
-                gate_tag = "0x404989"
+                gate_tag = os.getenv("S2E_C2_GATE_TAG_4989") or string.format("off:0x%x", pc_off)
             elseif pc_off == GATE_OFF_4995 then
-                gate_tag = "0x404995"
+                gate_tag = os.getenv("S2E_C2_GATE_TAG_4995") or string.format("off:0x%x", pc_off)
             elseif pc_off == GATE_OFF_49A4 then
-                gate_tag = "0x4049a4"
+                gate_tag = os.getenv("S2E_C2_GATE_TAG_49A4") or string.format("off:0x%x", pc_off)
             end
 
             if gate_tag ~= nil then
@@ -3042,6 +3042,16 @@ function M.build(common, pid_filter, responses)
     local attach_target_dll = dofile("c2pid/targets/dll/dll_hooks.lua")
     local attach_target_exe = dofile("c2pid/targets/exe/exe_hooks.lua")
 
+    if target_profile.profile_hooks ~= nil and target_profile.profile_hooks ~= "" then
+        target_profile._profile_hooks_ok, target_profile._profile_hooks_mod = pcall(dofile, target_profile.profile_hooks)
+        if not target_profile._profile_hooks_ok or
+                type(target_profile._profile_hooks_mod) ~= "table" or
+                type(target_profile._profile_hooks_mod.attach) ~= "function" then
+            print(string.format("[c2pid] failed to load profile hooks: path=%s", target_profile.profile_hooks))
+            target_profile._profile_hooks_mod = nil
+        end
+    end
+
     local shared = {
         common = common,
         pid_filter = pid_filter,
@@ -3157,6 +3167,9 @@ function M.build(common, pid_filter, responses)
         attach_target_dll.attach(api, shared)
     else
         attach_target_exe.attach(api, shared)
+    end
+    if target_profile._profile_hooks_mod ~= nil then
+        target_profile._profile_hooks_mod.attach(api, shared)
     end
 
     -- Expose instruction probe callback to top-level Lua dispatcher.

@@ -2,18 +2,37 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PROFILE="${1:-rat_staged}"
+PROFILE="${1:-${S2E_PROFILE:-default}}"
 START_IDX="${2:-0}"
 END_IDX="${3:-11}"
 CHUNK_SIZE="${4:-4}"
 FORCE_CTX_FD="${5:-0x280}"
-GATE989="${S2E_C2_GATE_TAG_4989:-0x404989}"
-GATE995="${S2E_C2_GATE_TAG_4995:-0x404995}"
-GATE9A4="${S2E_C2_GATE_TAG_49A4:-0x4049a4}"
 
 LOG_DIR="$ROOT_DIR/logs/profiles/$PROFILE"
 OUT_DIR="$LOG_DIR/sweeps"
 OUT_CSV="$OUT_DIR/parser_gate_chunk_sweep_$(date +%Y%m%d_%H%M%S).csv"
+PROFILE_ENV="$ROOT_DIR/profiles/$PROFILE/profile.env"
+PROFILE_LOCAL_ENV="$ROOT_DIR/profiles/$PROFILE/profile.local.env"
+RUNTIME_WRAPPER="$ROOT_DIR/profiles/$PROFILE/generated/runtime_overrides.env"
+
+if [[ -f "$PROFILE_ENV" ]]; then
+  set -a
+  # shellcheck disable=SC1090
+  . "$PROFILE_ENV"
+  if [[ -f "$PROFILE_LOCAL_ENV" ]]; then
+    # shellcheck disable=SC1090
+    . "$PROFILE_LOCAL_ENV"
+  fi
+  if [[ -f "$RUNTIME_WRAPPER" ]]; then
+    # shellcheck disable=SC1090
+    . "$RUNTIME_WRAPPER"
+  fi
+  set +a
+fi
+
+GATE989="${S2E_C2_GATE_TAG_4989:-off:0x4989}"
+GATE995="${S2E_C2_GATE_TAG_4995:-off:0x4995}"
+GATE9A4="${S2E_C2_GATE_TAG_49A4:-off:0x49a4}"
 
 mkdir -p "$OUT_DIR"
 
@@ -30,7 +49,7 @@ for ((idx=START_IDX; idx<=END_IDX; idx++)); do
     export S2E_C2_FORCE_HANDSHAKE_SYMBOLIC_PAYLOAD_CHUNK_IDX="$idx"
     export S2E_C2_FORCE_HANDSHAKE_SYMBOLIC_PAYLOAD_CHUNK_SIZE="$CHUNK_SIZE"
     export S2E_C2_FORCE_CTX_FD="$FORCE_CTX_FD"
-    ./scripts/entrypoints/run_rat_staged.sh "$PROFILE" >/dev/null
+    ./scripts/entrypoints/run_staged_profile.sh "$PROFILE" >/dev/null
   )
 
   LOG_PATH="$(readlink -f "$LOG_DIR/latest.log")"

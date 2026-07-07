@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-PROFILE="${1:-rat_staged}"
+PROFILE="${1:-${S2E_PROFILE:-default}}"
 PROFILE_DIR="$ROOT_DIR/profiles/$PROFILE"
 BASE_ENV="$PROFILE_DIR/profile.env"
 LOCAL_ENV="$PROFILE_DIR/profile.local.env"

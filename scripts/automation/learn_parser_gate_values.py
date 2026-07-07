@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import os
 import re
 from collections import Counter
 from pathlib import Path
@@ -33,10 +34,26 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Learn parser-gate force values from a log.")
     ap.add_argument("--log", required=True, help="input log")
     ap.add_argument("--out-env", required=True, help="output env file")
-    ap.add_argument("--prefer-ecx", default="0x3f", help="preferred ecx force value (default 0x3f)")
-    ap.add_argument("--gate-989", default="0x404989", help="gate tag for ecx!=0 check")
-    ap.add_argument("--gate-995", default="0x404995", help="gate tag for eax==ctx check")
-    ap.add_argument("--gate-9a4", default="0x4049a4", help="gate tag for ecx==const check")
+    ap.add_argument(
+        "--prefer-ecx",
+        default=os.getenv("S2E_C2_GATE_EXPECT_ECX", os.getenv("S2E_C2_FORCE_GATE_ECX", "0x3f")),
+        help="preferred ecx force value (defaults to S2E_C2_GATE_EXPECT_ECX/S2E_C2_FORCE_GATE_ECX/0x3f)",
+    )
+    ap.add_argument(
+        "--gate-989",
+        default=os.getenv("S2E_C2_GATE_TAG_4989", "off:0x4989"),
+        help="gate tag for ecx!=0 check",
+    )
+    ap.add_argument(
+        "--gate-995",
+        default=os.getenv("S2E_C2_GATE_TAG_4995", "off:0x4995"),
+        help="gate tag for eax==ctx check",
+    )
+    ap.add_argument(
+        "--gate-9a4",
+        default=os.getenv("S2E_C2_GATE_TAG_49A4", "off:0x49a4"),
+        help="gate tag for ecx==const check",
+    )
     args = ap.parse_args()
 
     log_path = Path(args.log).resolve()
@@ -67,7 +84,7 @@ def main() -> int:
     # ctx 후보: 0x4995에서 가장 자주 본 eax
     force_ctx = eax_4995.most_common(1)[0][0] if eax_4995 else 0x280
 
-    # ecx 후보: 0x49a4 목표 상수(기본 0x3f) 우선
+    # Prefer the profile-provided ECX constant for the final gate.
     force_ecx = parse_u32(args.prefer_ecx)
     if force_ecx is None:
         force_ecx = 0x3F

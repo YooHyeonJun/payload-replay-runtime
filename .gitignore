@@ -61,6 +61,7 @@ profiles/*/generated/*
 !profiles/*/generated/
 !profiles/*/generated/.keep
 !profiles/*/generated/runtime_overrides.env
+!profiles/rat_staged/generated/branch_focus_2949xx.txt
 
 # One-off local scratch files
 0

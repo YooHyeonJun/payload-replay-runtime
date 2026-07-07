@@ -206,6 +206,7 @@ function M.load_target_profile()
         target_dll_name_l = string.lower(target_dll_name),
         target_exports = target_exports,
         extra_hooks = env_str("S2E_C2_EXTRA_HOOKS", ""),
+        profile_hooks = env_str("S2E_C2_PROFILE_HOOKS", ""),
     }
 end
 

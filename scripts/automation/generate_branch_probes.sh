@@ -5,7 +5,8 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$PROJECT_DIR"
 
 TARGET_BIN="${1:-target.exe}"
-OUT_FILE="${2:-profiles/rat_staged/generated/branch_probes_target.txt}"
+PROFILE="${S2E_PROFILE:-default}"
+OUT_FILE="${2:-profiles/${PROFILE}/generated/branch_probes_target.txt}"
 MODULE_NAME="${3:-target.exe}"
 
 mkdir -p "$(dirname "$OUT_FILE")"
